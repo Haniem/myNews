@@ -26,7 +26,7 @@ onUnmounted(() => window.removeEventListener('auth-changed', syncAuth))
   <header class="topbar">
     <RouterLink class="logo" to="/">Город говорит<span>.</span></RouterLink>
     <button class="burger" :class="{ active: menuOpen }" type="button" aria-label="Открыть меню" @click="menuOpen = !menuOpen"><i></i><i></i><i></i></button>
-    <nav :class="{ open: menuOpen }" @click="closeMenu"><RouterLink to="/">Лента</RouterLink><RouterLink to="/afisha">Афиша</RouterLink><RouterLink to="/faq">Правила</RouterLink><RouterLink to="/moderation">Модерация</RouterLink><RouterLink v-if="isAuthenticated" to="/profile">Профиль</RouterLink><RouterLink v-else to="/login">Войти</RouterLink></nav>
+    <nav :class="{ open: menuOpen }" @click="closeMenu"><RouterLink to="/">Лента</RouterLink><RouterLink to="/afisha">Афиша</RouterLink><RouterLink to="/faq">Правила</RouterLink><RouterLink to="/moderation">Модерация</RouterLink><RouterLink v-if="isAuthenticated" to="/profile">Профиль</RouterLink><RouterLink v-if="isAuthenticated" to="/my/publications">Мои публикации</RouterLink><RouterLink v-else to="/login">Войти</RouterLink></nav>
     <div class="header-actions"><button class="theme-toggle" type="button" :title="theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'" @click="toggleTheme"><span>{{ theme === 'light' ? '☾' : '☀' }}</span></button><button v-if="isAuthenticated" class="logout-button" type="button" @click="logout">Выйти</button></div>
   </header>
   <div v-if="menuOpen" class="menu-shade" @click="closeMenu"></div>

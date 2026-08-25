@@ -10,6 +10,8 @@ return [
 
     'kudago' => [
         'base_url' => env('KUDAGO_BASE_URL', 'https://kudago.com/public-api/v1.4'),
+        'connect_timeout' => env('KUDAGO_CONNECT_TIMEOUT', 3),
+        'timeout' => env('KUDAGO_TIMEOUT', 15),
     ],
 
     /*

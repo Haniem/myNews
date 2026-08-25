@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -16,25 +17,13 @@ final class OpenMeteoWeatherClient implements WeatherClientContract
     public function forecast(float $latitude, float $longitude, DateTimeInterface $date): WeatherForecastDTO
     {
         $day = CarbonImmutable::instance($date)->toDateString();
-
         $response = $this->client()->get('/forecast', [
-            'latitude' => $latitude,
-            'longitude' => $longitude,
-            'start_date' => $day,
-            'end_date' => $day,
+            'latitude' => $latitude, 'longitude' => $longitude, 'start_date' => $day, 'end_date' => $day,
             'timezone' => 'auto',
             'daily' => 'temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,weather_code',
-        ]);
-
-        if ($response->failed()) {
-            throw new RuntimeException("Weather API failed with status {$response->status()}.");
-        }
-
+        ])->throw();
         $daily = $response->json('daily');
-        if (! is_array($daily) || empty($daily['time'][0])) {
-            throw new RuntimeException('Weather API returned an invalid response.');
-        }
-
+        if (! is_array($daily) || empty($daily['time'][0])) throw new RuntimeException('Weather API returned an invalid response.');
         return new WeatherForecastDTO(
             date: CarbonImmutable::parse($daily['time'][0]),
             temperatureMax: isset($daily['temperature_2m_max'][0]) ? (float) $daily['temperature_2m_max'][0] : null,
@@ -47,10 +36,11 @@ final class OpenMeteoWeatherClient implements WeatherClientContract
 
     private function client(): PendingRequest
     {
-        return Http::baseUrl(config('services.weather.base_url'))
-            ->acceptJson()
-            ->connectTimeout((int) config('services.weather.connect_timeout'))
-            ->timeout((int) config('services.weather.timeout'))
-            ->retry(3, 300, fn (\Throwable $e) => $e instanceof ConnectionException || (method_exists($e, 'response') && in_array($e->response?->status(), [429, 500, 502, 503, 504], true)), throw: false);
+        return Http::baseUrl(config('services.weather.base_url'))->acceptJson()
+            ->connectTimeout((int) config('services.weather.connect_timeout'))->timeout((int) config('services.weather.timeout'))
+            ->retry(3, 300, function (\Throwable $exception): bool {
+                if ($exception instanceof ConnectionException) return true;
+                return $exception instanceof RequestException && in_array($exception->response->status(), [429, 500, 502, 503, 504], true);
+            }, throw: false);
     }
 }

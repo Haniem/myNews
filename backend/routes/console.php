@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('afisha:sync')->twiceDaily(5, 17)->withoutOverlapping();
+
+Schedule::command('publications:publish-scheduled')->everyMinute()->withoutOverlapping();

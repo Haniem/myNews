@@ -28,9 +28,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
         Route::get('profile/cities/ranked', [ProfileController::class, 'rankedCities'])->name('profile.cities.ranked');
         Route::post('profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('my/publications/unpublished', [PublicationController::class, 'unpublished'])->name('publications.unpublished');
         Route::post('publications', [PublicationController::class, 'store'])->middleware('throttle:10,1')->name('publications.store');
+        Route::patch('publications/{publication}', [PublicationController::class, 'update'])->name('publications.update');
+        Route::delete('publications/{publication}', [PublicationController::class, 'destroy'])->name('publications.destroy');
+        Route::post('publications/{publication}/like', [PublicationController::class, 'toggleLike'])->name('publications.likes.toggle');
         Route::post('publications/{publication}/publish', [PublicationController::class, 'publish'])->name('publications.publish');
+        Route::post('publications/{publication}/schedule', [PublicationController::class, 'schedule'])->name('publications.schedule');
         Route::post('publications/{publication}/comments', [CommentController::class, 'store'])->middleware('throttle:10,1')->name('publications.comments.store');
+        Route::post('publications/{publication}/comments/{comment}/replies', [CommentController::class, 'reply'])->scopeBindings()->middleware('throttle:10,1')->name('publications.comments.replies.store');
+        Route::patch('publications/{publication}/comments/{comment}', [CommentController::class, 'update'])->scopeBindings()->name('publications.comments.update');
+        Route::post('publications/{publication}/comments/{comment}/like', [CommentController::class, 'toggleLike'])->scopeBindings()->name('publications.comments.likes.toggle');
         Route::delete('publications/{publication}/comments/{comment}', [CommentController::class, 'destroy'])->scopeBindings()->name('publications.comments.destroy');
         Route::post('users/{user}/reports', [UserReportController::class, 'store'])->middleware('throttle:5,60')->name('users.reports.store');
 

@@ -12,7 +12,8 @@ final class PublicationFeedQuery
         return Publication::query()
             ->published()
             ->with(['author', 'city.region', 'organization', 'event.weatherForecast'])
-            ->withCount(['comments', 'views as unique_views_count'])
+            ->withCount(['comments', 'likes', 'views as unique_views_count'])
+            ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', request()->user()?->id)])
             ->when(
                 ! empty($filters['region_ids']) || ! empty($filters['city_ids']),
                 fn ($query) => $query->where(function ($location) use ($filters) {

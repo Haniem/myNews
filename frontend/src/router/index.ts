@@ -11,6 +11,8 @@ export const router = createRouter({
     { path: '/', name: 'feed', component: FeedView },
     { path: '/afisha', name: 'afisha', component: () => import('../views/AfishaView.vue') },
     { path: '/publications/new', name: 'publication-create', component: () => import('../views/PublicationEditorView.vue'), meta: { requiresAuth: true } },
+    { path: '/publications/:id/edit', name: 'publication-edit', component: () => import('../views/PublicationEditorView.vue'), meta: { requiresAuth: true } },
+    { path: '/my/publications', name: 'my-publications', component: () => import('../views/MyPublicationsView.vue'), meta: { requiresAuth: true } },
     { path: '/publications/:id', name: 'publication', component: () => import('../views/PublicationView.vue') },
     { path: '/login', name: 'login', component: () => import('../views/LoginView.vue') },
     { path: '/moderation', name: 'moderation', component: () => import('../views/ModerationView.vue'), meta: { requiresAuth: true } },

@@ -29,5 +29,7 @@ export interface Publication {
   }
   comments_count: number
   views_count: number
+  likes_count?: number
+  liked_by_me?: boolean
   unique_views_count: number
 }

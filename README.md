@@ -85,3 +85,23 @@ docker/nginx/        конфигурация web-сервера
 3. Модерация, жалобы и регистрации на мероприятия.
 4. Полные формы авторизации и публикации во Vue.
 5. Feature/Unit-тесты для Policies, Action, Job и HTTP Adapter.
+
+## Публикации и обсуждения
+
+Автор создаёт публикацию как черновик, затем может отредактировать, удалить, сразу опубликовать или запланировать выпуск на будущую дату. Список черновиков, отклонённых и запланированных материалов доступен во frontend по адресу `/my/publications`; scheduler каждую минуту запускает `publications:publish-scheduled`.
+
+Основные защищённые API-маршруты:
+
+- `GET /api/v1/my/publications/unpublished` — собственные черновики и отложенные материалы;
+- `PATCH` / `DELETE /api/v1/publications/{publication}` — изменить или удалить доступный автору материал;
+- `POST /api/v1/publications/{publication}/publish` и `/schedule` — опубликовать сейчас или отложить;
+- `POST /api/v1/publications/{publication}/comments/{comment}/replies` — ответить на комментарий;
+- `POST /api/v1/publications/{publication}/comments/{comment}/like` — переключить отметку «нравится».
+
+`PublicationPolicy` и `CommentPolicy` ограничивают изменение собственными материалами. Контроллеры публикаций и комментариев только выполняют авторизацию, передают DTO в Actions по Contracts и возвращают API Resources. Создание, редактирование, планирование, ответы и отметки вынесены в `app/Actions`.
+
+## Очереди и внешние сервисы
+
+`FetchEventWeatherJob` получает прогноз Open-Meteo для мероприятия; `SyncKudagoCityEvents` синхронизирует афишу KudaGo. Обе задачи имеют лимиты попыток и времени; KudaGo также использует backoff и `failed()` для итогового логирования. HTTP-клиенты используют connect/read timeout, повторяют временные ошибки сети, 429 и 5xx, и получают URL/таймауты только из `config/services.php` и `.env`.
+
+Перед запуском worker убедитесь, что Redis доступен: `docker compose up -d queue scheduler`. Для проверки API и интеграций запускайте `make test`; для frontend — `cd frontend && npm run build`.

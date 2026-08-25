@@ -27,6 +27,7 @@ final class PublishPublicationAction implements PublishPublicationActionContract
             $publication->update([
                 'status' => PublicationStatus::Published,
                 'published_at' => now(),
+                'scheduled_at' => null,
             ]);
 
             return $publication->fresh(['author', 'city.region', 'organization', 'event']);

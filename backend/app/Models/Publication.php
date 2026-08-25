@@ -17,7 +17,7 @@ class Publication extends Model
 
     protected $fillable = [
         'city_id', 'district_id', 'author_id', 'organization_id', 'type', 'status', 'title', 'body',
-        'category', 'is_pinned', 'comments_enabled', 'published_at', 'body_html', 'cover_path',
+        'category', 'is_pinned', 'comments_enabled', 'published_at', 'scheduled_at', 'body_html', 'cover_path',
     ];
 
     protected function casts(): array
@@ -28,6 +28,7 @@ class Publication extends Model
             'is_pinned' => 'boolean',
             'comments_enabled' => 'boolean',
             'published_at' => 'datetime',
+            'scheduled_at' => 'datetime',
         ];
     }
 
@@ -44,4 +45,5 @@ class Publication extends Model
     public function comments(): HasMany { return $this->hasMany(Comment::class); }
     public function views(): HasMany { return $this->hasMany(PublicationView::class); }
     public function attachments(): HasMany { return $this->hasMany(PublicationAttachment::class); }
+    public function likes(): HasMany { return $this->hasMany(PublicationLike::class); }
 }

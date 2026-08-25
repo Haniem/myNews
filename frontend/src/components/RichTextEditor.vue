@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+const props = defineProps<{ initialHtml?: string }>()
 const emit = defineEmits<{ change: [payload: { html: string; text: string }] }>()
 const editor = ref<HTMLElement | null>(null)
+watch(() => props.initialHtml, (html) => { if (editor.value && html !== undefined) editor.value.innerHTML = html }, { immediate: true })
 function update() { emit('change', { html: editor.value?.innerHTML ?? '', text: editor.value?.innerText.trim() ?? '' }) }
 function command(name: string, value?: string) { editor.value?.focus(); document.execCommand(name, false, value); update() }
 function addLink() { const url = window.prompt('Адрес ссылки', 'https://'); if (url) command('createLink', url) }
